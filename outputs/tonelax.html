@@ -1,0 +1,1203 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tonelax</title>
+  <style>
+    :root {
+      --bg: #070707;
+      --panel: #121212;
+      --panel-2: #1b1a17;
+      --line: #342d1b;
+      --gold: #d7ad46;
+      --gold-2: #f1d37a;
+      --ink: #f8f4ea;
+      --muted: #b9b0a2;
+      --danger: #e05d52;
+      --ok: #58c29a;
+      --info: #73a7d8;
+      --shadow: 0 20px 60px rgba(0, 0, 0, .32);
+    }
+
+    * { box-sizing: border-box; }
+    html { color-scheme: dark; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background:
+        radial-gradient(circle at 20% -10%, rgba(215, 173, 70, .18), transparent 28rem),
+        linear-gradient(160deg, #060606 0%, #15120c 48%, #080808 100%);
+      color: var(--ink);
+      letter-spacing: 0;
+    }
+
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .hidden { display: none !important; }
+
+    .login-shell {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 22px;
+    }
+
+    .login-panel, .modal-panel {
+      width: min(100%, 430px);
+      background: rgba(18, 18, 18, .94);
+      border: 1px solid rgba(215, 173, 70, .34);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      padding: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .brand-mark {
+      width: 46px;
+      height: 46px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(241, 211, 122, .58);
+      border-radius: 8px;
+      color: var(--gold-2);
+      background: linear-gradient(145deg, rgba(215,173,70,.25), rgba(255,255,255,.03));
+      font-weight: 900;
+      font-size: 23px;
+    }
+
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { font-size: clamp(30px, 8vw, 44px); line-height: 1; margin-bottom: 4px; }
+    h2 { font-size: 22px; margin-bottom: 14px; }
+    h3 { font-size: 16px; margin-bottom: 10px; }
+    p, .muted { color: var(--muted); }
+    .muted { font-size: 13px; }
+
+    label {
+      display: grid;
+      gap: 7px;
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 14px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid #3c3523;
+      border-radius: 8px;
+      padding: 12px 13px;
+      background: #0c0c0b;
+      color: var(--ink);
+      outline: none;
+    }
+
+    textarea {
+      min-height: 104px;
+      resize: vertical;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(215,173,70,.16);
+    }
+
+    .btn {
+      min-height: 44px;
+      border: 1px solid rgba(215,173,70,.42);
+      border-radius: 8px;
+      background: #15120c;
+      color: var(--ink);
+      padding: 10px 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-weight: 750;
+    }
+
+    .btn.primary {
+      background: linear-gradient(180deg, #f0d071, #c59734);
+      color: #151006;
+      border-color: #f3da89;
+    }
+
+    .btn.ghost {
+      border-color: #332d1f;
+      background: #0c0c0b;
+      color: var(--muted);
+    }
+
+    .btn.danger {
+      border-color: rgba(224, 93, 82, .4);
+      color: #ffd9d5;
+      background: rgba(224, 93, 82, .12);
+    }
+
+    .btn.full { width: 100%; }
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn-row .btn { flex: 1 1 140px; }
+
+    .app-shell {
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      backdrop-filter: blur(16px);
+      background: rgba(7, 7, 7, .82);
+      border-bottom: 1px solid var(--line);
+      padding: 12px 16px;
+    }
+
+    .topbar {
+      max-width: 1120px;
+      margin: auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .topbar .brand { margin: 0; }
+    .topbar h1 { font-size: 22px; }
+    .topbar .brand-mark { width: 36px; height: 36px; font-size: 18px; }
+
+    main {
+      width: min(100%, 1120px);
+      margin: 0 auto;
+      padding: 18px 14px 92px;
+    }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 14px;
+    }
+
+    .span-4 { grid-column: span 4; }
+    .span-5 { grid-column: span 5; }
+    .span-6 { grid-column: span 6; }
+    .span-7 { grid-column: span 7; }
+    .span-8 { grid-column: span 8; }
+    .span-12 { grid-column: span 12; }
+
+    .panel, .item {
+      border: 1px solid var(--line);
+      background: rgba(18, 18, 18, .88);
+      border-radius: 8px;
+      padding: 16px;
+      box-shadow: 0 12px 28px rgba(0,0,0,.18);
+    }
+
+    .metric {
+      min-height: 118px;
+      display: grid;
+      align-content: space-between;
+      border-left: 3px solid var(--gold);
+    }
+
+    .metric strong {
+      display: block;
+      font-size: clamp(24px, 8vw, 38px);
+      line-height: 1.05;
+      color: var(--gold-2);
+      overflow-wrap: anywhere;
+    }
+
+    .list { display: grid; gap: 10px; }
+    .item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .item-main { min-width: 0; }
+    .item-title { font-weight: 850; overflow-wrap: anywhere; }
+    .status {
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      border: 1px solid rgba(215,173,70,.3);
+      color: var(--gold-2);
+      background: rgba(215,173,70,.1);
+      white-space: nowrap;
+    }
+
+    .status.closed {
+      border-color: rgba(115,167,216,.3);
+      color: #cfe8ff;
+      background: rgba(115,167,216,.1);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #0b0b0a;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 620px;
+    }
+
+    th, td {
+      padding: 11px 12px;
+      border-bottom: 1px solid #282319;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      color: var(--gold-2);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      background: #12100b;
+    }
+
+    tr:last-child td { border-bottom: 0; }
+
+    .worker-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .worker-toggle {
+      position: relative;
+      min-height: 54px;
+      border: 1px solid #3c3523;
+      border-radius: 8px;
+      background: #0c0c0b;
+      color: var(--muted);
+      padding: 10px 12px 10px 42px;
+      text-align: left;
+      font-weight: 750;
+      overflow-wrap: anywhere;
+    }
+
+    .worker-toggle::before {
+      content: "";
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      border: 1px solid #6b5c34;
+      transform: translateY(-50%);
+      background: #060606;
+    }
+
+    .worker-toggle.present {
+      border-color: rgba(88,194,154,.62);
+      background: rgba(88,194,154,.12);
+      color: #e9fff6;
+    }
+
+    .worker-toggle.present::before {
+      background: var(--ok);
+      border-color: var(--ok);
+      box-shadow: inset 0 0 0 4px #0d2319;
+    }
+
+    .nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 8;
+      border-top: 1px solid var(--line);
+      background: rgba(7, 7, 7, .94);
+      backdrop-filter: blur(18px);
+      padding: 8px 9px calc(8px + env(safe-area-inset-bottom));
+    }
+
+    .nav-inner {
+      max-width: 620px;
+      margin: auto;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .nav button {
+      border: 0;
+      border-radius: 8px;
+      min-height: 54px;
+      background: transparent;
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      gap: 2px;
+      font-size: 11px;
+      font-weight: 750;
+    }
+
+    .nav b { font-size: 18px; line-height: 1; }
+    .nav button.active {
+      color: #151006;
+      background: linear-gradient(180deg, #efd273, #c99a36);
+    }
+
+    .empty {
+      border: 1px dashed #4a4029;
+      border-radius: 8px;
+      padding: 22px;
+      color: var(--muted);
+      text-align: center;
+      background: rgba(255,255,255,.02);
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      background: rgba(0,0,0,.72);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 84px;
+      z-index: 30;
+      transform: translateX(-50%);
+      width: min(calc(100% - 28px), 480px);
+      border: 1px solid rgba(215,173,70,.45);
+      background: #14120d;
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 12px 14px;
+      box-shadow: var(--shadow);
+    }
+
+    @media (max-width: 760px) {
+      .section-head { display: grid; align-items: start; }
+      .grid { grid-template-columns: 1fr; }
+      .span-4, .span-5, .span-6, .span-7, .span-8, .span-12 { grid-column: 1; }
+      .topbar .muted { display: none; }
+      main { padding-inline: 12px; }
+      .item { align-items: flex-start; flex-direction: column; }
+      .item .btn-row, .item .btn { width: 100%; }
+      .nav-inner { max-width: none; }
+    }
+
+    @media print {
+      body { background: #fff; color: #111; }
+      .no-print, header, .nav, .toast, .modal { display: none !important; }
+      main { width: auto; padding: 0; }
+      .view { display: block; }
+      .view:not(.printable) { display: none; }
+      .panel, .table-wrap { border-color: #999; box-shadow: none; background: #fff; color: #111; }
+      th { background: #eee; color: #111; }
+      td, th { border-color: #ccc; }
+    }
+  </style>
+</head>
+<body>
+  <section id="loginShell" class="login-shell">
+    <form id="loginForm" class="login-panel">
+      <div class="brand">
+        <div class="brand-mark">T</div>
+        <div>
+          <h1>Tonelax</h1>
+          <p>Sistema de destajo por tonelada</p>
+        </div>
+      </div>
+      <label>Usuario
+        <input id="loginUser" autocomplete="username" value="supervisor" required>
+      </label>
+      <label>Clave
+        <input id="loginPass" type="password" autocomplete="current-password" placeholder="Clave del supervisor" required>
+      </label>
+      <button class="btn primary full" type="submit">Entrar</button>
+      <p class="muted" style="margin:14px 0 0">Primer acceso: usuario <b>supervisor</b>, clave <b>tonelax2026</b>.</p>
+    </form>
+  </section>
+
+  <section id="appShell" class="app-shell hidden">
+    <header class="no-print">
+      <div class="topbar">
+        <div class="brand">
+          <div class="brand-mark">T</div>
+          <div>
+            <h1>Tonelax</h1>
+            <div class="muted" id="todayText"></div>
+          </div>
+        </div>
+        <button class="btn ghost" id="logoutBtn" type="button">Salir</button>
+      </div>
+    </header>
+
+    <main>
+      <section id="viewHome" class="view active">
+        <div class="section-head">
+          <div>
+            <h2>Inicio</h2>
+            <p>Resumen de campañas, toneladas y asignaciones guardadas.</p>
+          </div>
+          <button class="btn primary" data-open-campaign>Crear campaña</button>
+        </div>
+        <div class="grid" id="homeMetrics"></div>
+        <div class="grid" style="margin-top:14px">
+          <div class="panel span-7">
+            <h3>Campañas activas</h3>
+            <div id="activeCampaigns" class="list"></div>
+          </div>
+          <div class="panel span-5">
+            <h3>Últimas jornadas</h3>
+            <div id="recentDays" class="list"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="viewCampaigns" class="view">
+        <div class="section-head">
+          <div>
+            <h2>Campañas</h2>
+            <p>Crea campañas, registra trabajadores y consulta el historial.</p>
+          </div>
+          <button class="btn primary" data-open-campaign>Crear campaña</button>
+        </div>
+        <div id="campaignList" class="list"></div>
+      </section>
+
+      <section id="viewDay" class="view">
+        <div class="section-head">
+          <div>
+            <h2>Jornada diaria</h2>
+            <p>Selecciona la asistencia, escribe las toneladas y guarda la asignación.</p>
+          </div>
+        </div>
+        <div class="grid">
+          <form id="dayForm" class="panel span-5">
+            <label>Campaña
+              <select id="dayCampaign" required></select>
+            </label>
+            <label>Fecha de la jornada
+              <input id="dayDate" type="date" required>
+            </label>
+            <label>Toneladas descargadas
+              <input id="dayTons" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Ej. 125.5" required>
+            </label>
+            <div class="btn-row">
+              <button class="btn ghost" id="selectAllWorkers" type="button">Todos</button>
+              <button class="btn ghost" id="clearWorkers" type="button">Limpiar</button>
+            </div>
+            <div id="attendanceGrid" class="worker-grid"></div>
+            <div id="dayCalcPreview" class="panel" style="margin:10px 0 14px; box-shadow:none"></div>
+            <button class="btn primary full" type="submit">Guardar jornada</button>
+          </form>
+
+          <div class="span-7">
+            <div class="panel">
+              <h3>Asignación del día</h3>
+              <div id="dayAssignments"></div>
+            </div>
+            <div class="panel" style="margin-top:14px">
+              <h3>Acumulado de la campaña</h3>
+              <div id="campaignTotals"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="viewReports" class="view printable">
+        <div class="section-head no-print">
+          <div>
+            <h2>Reportes</h2>
+            <p>Genera reporte diario, global y final por campaña.</p>
+          </div>
+        </div>
+        <div class="panel no-print">
+          <label>Campaña
+            <select id="reportCampaign"></select>
+          </label>
+          <label>Jornada para reporte diario
+            <select id="reportDay"></select>
+          </label>
+          <div class="btn-row">
+            <button class="btn primary" id="printDaily" type="button">PDF diario</button>
+            <button class="btn" id="csvDaily" type="button">Excel diario</button>
+            <button class="btn primary" id="printGlobal" type="button">PDF global</button>
+            <button class="btn" id="csvGlobal" type="button">Excel global</button>
+          </div>
+        </div>
+        <div id="reportPreview" class="panel" style="margin-top:14px"></div>
+      </section>
+
+      <section id="viewSettings" class="view">
+        <div class="section-head">
+          <div>
+            <h2>Ajustes</h2>
+            <p>Cambia la clave del supervisor y administra datos locales.</p>
+          </div>
+        </div>
+        <div class="grid">
+          <form id="passwordForm" class="panel span-6">
+            <h3>Clave de acceso</h3>
+            <label>Nueva clave
+              <input id="newPass" type="password" minlength="4" required>
+            </label>
+            <button class="btn primary full" type="submit">Actualizar clave</button>
+          </form>
+          <div class="panel span-6">
+            <h3>Base de datos local</h3>
+            <p>La información se guarda en este navegador con IndexedDB. Para usar otro equipo, exporta reportes de respaldo.</p>
+            <button class="btn danger full" id="resetDemo" type="button">Borrar todos los datos</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="nav no-print">
+      <div class="nav-inner">
+        <button class="active" data-view="Home" type="button"><b>⌂</b><span>Inicio</span></button>
+        <button data-view="Campaigns" type="button"><b>▣</b><span>Campañas</span></button>
+        <button data-view="Day" type="button"><b>✓</b><span>Jornada</span></button>
+        <button data-view="Reports" type="button"><b>▤</b><span>Reportes</span></button>
+        <button data-view="Settings" type="button"><b>⚙</b><span>Ajustes</span></button>
+      </div>
+    </nav>
+  </section>
+
+  <section id="campaignModal" class="modal hidden">
+    <form id="campaignForm" class="modal-panel">
+      <h2>Nueva campaña</h2>
+      <label>Nombre de la campaña
+        <input id="campaignName" placeholder="Ej. Barco Atlántico 01" required>
+      </label>
+      <label>Fecha de inicio
+        <input id="campaignStart" type="date" required>
+      </label>
+      <label>Tipo de producto
+        <input id="campaignProduct" placeholder="Ej. Maíz, carbón, fertilizante" required>
+      </label>
+      <label>Precio por tonelada
+        <input id="campaignPrice" type="number" min="0" step="0.01" inputmode="decimal" required>
+      </label>
+      <label>Trabajadores de producción
+        <textarea id="campaignWorkers" placeholder="Un trabajador por línea&#10;Carlos Pérez&#10;Ana Gómez&#10;Luis Rojas" required></textarea>
+      </label>
+      <div class="btn-row">
+        <button class="btn ghost" type="button" id="closeCampaignModal">Cancelar</button>
+        <button class="btn primary" type="submit">Guardar campaña</button>
+      </div>
+    </form>
+  </section>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const DB_NAME = "tonelax-db";
+    const DB_VERSION = 1;
+    const DEFAULT_USER = "supervisor";
+    const DEFAULT_PASS = "tonelax2026";
+    const $ = (id) => document.getElementById(id);
+    const money = new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 });
+    const number = new Intl.NumberFormat("es-CO", { maximumFractionDigits: 2 });
+    const state = { db: null, campaigns: [], days: [], selectedCampaignId: null, attendance: new Set() };
+
+    function todayIso() {
+      const d = new Date();
+      d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+      return d.toISOString().slice(0, 10);
+    }
+
+    function id(prefix) {
+      return `${prefix}_${Date.now()}_${Math.random().toString(16).slice(2)}`;
+    }
+
+    function toast(message) {
+      $("toast").textContent = message;
+      $("toast").classList.remove("hidden");
+      clearTimeout(window.toastTimer);
+      window.toastTimer = setTimeout(() => $("toast").classList.add("hidden"), 2800);
+    }
+
+    async function sha256(text) {
+      const bytes = new TextEncoder().encode(text);
+      const hash = await crypto.subtle.digest("SHA-256", bytes);
+      return [...new Uint8Array(hash)].map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function openDb() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          db.createObjectStore("settings", { keyPath: "key" });
+          db.createObjectStore("campaigns", { keyPath: "id" });
+          db.createObjectStore("days", { keyPath: "id" });
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function tx(store, mode = "readonly") {
+      return state.db.transaction(store, mode).objectStore(store);
+    }
+
+    function getAll(store) {
+      return new Promise((resolve, reject) => {
+        const req = tx(store).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function getOne(store, key) {
+      return new Promise((resolve, reject) => {
+        const req = tx(store).get(key);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function put(store, value) {
+      return new Promise((resolve, reject) => {
+        const req = tx(store, "readwrite").put(value);
+        req.onsuccess = () => resolve(value);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function del(store, key) {
+      return new Promise((resolve, reject) => {
+        const req = tx(store, "readwrite").delete(key);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function ensureDefaults() {
+      const auth = await getOne("settings", "auth");
+      if (!auth) {
+        await put("settings", { key: "auth", user: DEFAULT_USER, passHash: await sha256(DEFAULT_PASS) });
+      }
+    }
+
+    async function loadData() {
+      state.campaigns = (await getAll("campaigns")).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+      state.days = (await getAll("days")).sort((a, b) => b.date.localeCompare(a.date));
+      if (!state.selectedCampaignId && state.campaigns[0]) state.selectedCampaignId = state.campaigns[0].id;
+    }
+
+    function campaignDays(campaignId) {
+      return state.days.filter(day => day.campaignId === campaignId).sort((a, b) => a.date.localeCompare(b.date));
+    }
+
+    function campaignTotals(campaignId) {
+      const campaign = state.campaigns.find(c => c.id === campaignId);
+      if (!campaign) return { workers: [], tons: 0, gross: 0 };
+      const totals = new Map(campaign.workers.map(w => [w.id, { ...w, total: 0, days: 0 }]));
+      let tons = 0;
+      let gross = 0;
+      campaignDays(campaignId).forEach(day => {
+        tons += Number(day.tons || 0);
+        gross += Number(day.total || 0);
+        day.assignments.forEach(a => {
+          const current = totals.get(a.workerId);
+          if (current) {
+            current.total += Number(a.amount || 0);
+            current.days += 1;
+          }
+        });
+      });
+      return { workers: [...totals.values()].sort((a, b) => b.total - a.total), tons, gross };
+    }
+
+    function getSelectedCampaign() {
+      return state.campaigns.find(c => c.id === state.selectedCampaignId) || state.campaigns[0];
+    }
+
+    function calcDay(campaign, tons, presentIds) {
+      const present = campaign.workers.filter(w => presentIds.includes(w.id));
+      const total = Number(tons || 0) * Number(campaign.price || 0);
+      const amount = present.length ? total / present.length : 0;
+      return {
+        total,
+        amount,
+        assignments: present.map(w => ({ workerId: w.id, name: w.name, amount }))
+      };
+    }
+
+    function fillSelect(select, campaigns, placeholder = "Selecciona una campaña") {
+      select.innerHTML = "";
+      if (!campaigns.length) {
+        select.innerHTML = `<option value="">${placeholder}</option>`;
+        return;
+      }
+      campaigns.forEach(c => {
+        const opt = document.createElement("option");
+        opt.value = c.id;
+        opt.textContent = `${c.name} · ${c.product}`;
+        select.appendChild(opt);
+      });
+      if (state.selectedCampaignId) select.value = state.selectedCampaignId;
+    }
+
+    function render() {
+      $("todayText").textContent = new Date().toLocaleDateString("es-CO", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+      renderHome();
+      renderCampaigns();
+      renderDayForm();
+      renderReports();
+    }
+
+    function renderHome() {
+      const allTotals = state.campaigns.reduce((acc, c) => {
+        const t = campaignTotals(c.id);
+        acc.tons += t.tons;
+        acc.gross += t.gross;
+        return acc;
+      }, { tons: 0, gross: 0 });
+      $("homeMetrics").innerHTML = `
+        <div class="panel metric span-4"><span class="muted">Campañas</span><strong>${state.campaigns.length}</strong></div>
+        <div class="panel metric span-4"><span class="muted">Toneladas trabajadas</span><strong>${number.format(allTotals.tons)}</strong></div>
+        <div class="panel metric span-4"><span class="muted">Asignación total</span><strong>${money.format(allTotals.gross)}</strong></div>
+      `;
+      const active = state.campaigns.filter(c => c.status !== "closed");
+      $("activeCampaigns").innerHTML = active.length ? active.map(campaignItem).join("") : `<div class="empty">No hay campañas activas.</div>`;
+      $("recentDays").innerHTML = state.days.slice(0, 5).map(d => {
+        const c = state.campaigns.find(x => x.id === d.campaignId);
+        return `<div class="item"><div class="item-main"><div class="item-title">${d.date}</div><div class="muted">${c ? c.name : "Campaña eliminada"} · ${number.format(d.tons)} ton · ${money.format(d.total)}</div></div></div>`;
+      }).join("") || `<div class="empty">Aún no hay jornadas guardadas.</div>`;
+      bindCampaignButtons();
+    }
+
+    function campaignItem(c) {
+      const t = campaignTotals(c.id);
+      return `
+        <div class="item">
+          <div class="item-main">
+            <div class="item-title">${escapeHtml(c.name)}</div>
+            <div class="muted">${escapeHtml(c.product)} · Inicio ${c.startDate} · ${money.format(c.price)} / ton</div>
+            <div class="muted">${number.format(t.tons)} ton · ${money.format(t.gross)} asignados · ${c.workers.length} trabajadores</div>
+          </div>
+          <div class="btn-row">
+            <span class="status ${c.status === "closed" ? "closed" : ""}">${c.status === "closed" ? "Cerrada" : "Activa"}</span>
+            <button class="btn" data-select-campaign="${c.id}" type="button">Usar</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCampaigns() {
+      $("campaignList").innerHTML = state.campaigns.length ? state.campaigns.map(c => {
+        return `${campaignItem(c)}
+          <div class="panel">
+            <h3>Trabajadores de ${escapeHtml(c.name)}</h3>
+            <div class="muted">${c.workers.map(w => escapeHtml(w.name)).join(" · ")}</div>
+            <div class="btn-row" style="margin-top:12px">
+              <button class="btn" data-select-campaign="${c.id}" type="button">Registrar jornada</button>
+              <button class="btn ghost" data-toggle-status="${c.id}" type="button">${c.status === "closed" ? "Reabrir" : "Cerrar campaña"}</button>
+              <button class="btn danger" data-delete-campaign="${c.id}" type="button">Eliminar</button>
+            </div>
+          </div>`;
+      }).join("") : `<div class="empty">Crea la primera campaña para empezar.</div>`;
+      bindCampaignButtons();
+    }
+
+    function renderDayForm() {
+      const active = state.campaigns.filter(c => c.status !== "closed");
+      const selected = getSelectedCampaign();
+      fillSelect($("dayCampaign"), active.length ? active : state.campaigns);
+      if (selected) $("dayCampaign").value = selected.id;
+      if (!$("dayDate").value) $("dayDate").value = todayIso();
+      renderAttendance();
+      renderDayPreview();
+      renderDayTables();
+    }
+
+    function renderAttendance() {
+      const campaign = getSelectedCampaign();
+      if (!campaign) {
+        $("attendanceGrid").innerHTML = `<div class="empty">No hay trabajadores registrados.</div>`;
+        return;
+      }
+      const existing = state.days.find(d => d.campaignId === campaign.id && d.date === $("dayDate").value);
+      if (existing && !state.attendance.size) {
+        existing.assignments.forEach(a => state.attendance.add(a.workerId));
+        $("dayTons").value = existing.tons;
+      }
+      $("attendanceGrid").innerHTML = campaign.workers.map(w => `
+        <button class="worker-toggle ${state.attendance.has(w.id) ? "present" : ""}" data-worker="${w.id}" type="button">${escapeHtml(w.name)}</button>
+      `).join("");
+      document.querySelectorAll("[data-worker]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const workerId = btn.dataset.worker;
+          state.attendance.has(workerId) ? state.attendance.delete(workerId) : state.attendance.add(workerId);
+          renderAttendance();
+          renderDayPreview();
+        });
+      });
+    }
+
+    function renderDayPreview() {
+      const campaign = getSelectedCampaign();
+      if (!campaign) {
+        $("dayCalcPreview").innerHTML = `<p class="muted">Crea o selecciona una campaña.</p>`;
+        return;
+      }
+      const presentIds = [...state.attendance];
+      const calc = calcDay(campaign, Number($("dayTons").value), presentIds);
+      $("dayCalcPreview").innerHTML = `
+        <div class="muted">Precio fijo: ${money.format(campaign.price)} por tonelada</div>
+        <h3 style="margin-top:8px">${presentIds.length} asistentes · ${money.format(calc.amount)} por trabajador</h3>
+        <div class="muted">Total del día: ${money.format(calc.total)}</div>
+      `;
+    }
+
+    function renderDayTables() {
+      const campaign = getSelectedCampaign();
+      if (!campaign) {
+        $("dayAssignments").innerHTML = `<div class="empty">Sin campaña seleccionada.</div>`;
+        $("campaignTotals").innerHTML = `<div class="empty">Sin acumulados.</div>`;
+        return;
+      }
+      const day = state.days.find(d => d.campaignId === campaign.id && d.date === $("dayDate").value);
+      $("dayAssignments").innerHTML = day ? table(["Trabajador", "Asignación"], day.assignments.map(a => [a.name, money.format(a.amount)])) : `<div class="empty">No hay jornada guardada para esta fecha.</div>`;
+      const totals = campaignTotals(campaign.id);
+      $("campaignTotals").innerHTML = table(["Trabajador", "Días asistidos", "Acumulado"], totals.workers.map(w => [w.name, w.days, money.format(w.total)]));
+    }
+
+    function renderReports() {
+      fillSelect($("reportCampaign"), state.campaigns);
+      const campaign = state.campaigns.find(c => c.id === $("reportCampaign").value) || getSelectedCampaign();
+      if (campaign) $("reportCampaign").value = campaign.id;
+      const days = campaign ? campaignDays(campaign.id) : [];
+      $("reportDay").innerHTML = days.length ? days.map(d => `<option value="${d.id}">${d.date} · ${number.format(d.tons)} ton</option>`).join("") : `<option value="">Sin jornadas</option>`;
+      $("reportPreview").innerHTML = campaign ? buildGlobalReport(campaign, false) : `<div class="empty">Selecciona una campaña para ver reportes.</div>`;
+    }
+
+    function table(headers, rows) {
+      return `<div class="table-wrap"><table><thead><tr>${headers.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(row => `<tr>${row.map(cell => `<td>${cell}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+    }
+
+    function buildGlobalReport(campaign, includeDays = true) {
+      const totals = campaignTotals(campaign.id);
+      const days = campaignDays(campaign.id);
+      const dayRows = days.map(d => [d.date, number.format(d.tons), money.format(d.total), d.assignments.length]);
+      return `
+        <h2>Reporte global - ${escapeHtml(campaign.name)}</h2>
+        <p>${escapeHtml(campaign.product)} · Inicio ${campaign.startDate} · ${money.format(campaign.price)} por tonelada</p>
+        <div class="grid">
+          <div class="panel metric span-4"><span class="muted">Tonelaje total</span><strong>${number.format(totals.tons)}</strong></div>
+          <div class="panel metric span-4"><span class="muted">Asignación global</span><strong>${money.format(totals.gross)}</strong></div>
+          <div class="panel metric span-4"><span class="muted">Jornadas</span><strong>${days.length}</strong></div>
+        </div>
+        <h3 style="margin-top:16px">Acumulado por trabajador</h3>
+        ${table(["Trabajador", "Días asistidos", "Acumulado"], totals.workers.map(w => [escapeHtml(w.name), w.days, money.format(w.total)]))}
+        ${includeDays ? `<h3 style="margin-top:16px">Jornadas</h3>${table(["Fecha", "Toneladas", "Total", "Asistentes"], dayRows)}` : ""}
+      `;
+    }
+
+    function buildDailyReport(campaign, day) {
+      return `
+        <h2>Reporte diario - ${escapeHtml(campaign.name)}</h2>
+        <p>${day.date} · ${escapeHtml(campaign.product)} · ${money.format(campaign.price)} por tonelada</p>
+        <div class="grid">
+          <div class="panel metric span-4"><span class="muted">Toneladas</span><strong>${number.format(day.tons)}</strong></div>
+          <div class="panel metric span-4"><span class="muted">Total del día</span><strong>${money.format(day.total)}</strong></div>
+          <div class="panel metric span-4"><span class="muted">Asistentes</span><strong>${day.assignments.length}</strong></div>
+        </div>
+        <h3 style="margin-top:16px">Asignación individual</h3>
+        ${table(["Trabajador", "Asignación"], day.assignments.map(a => [escapeHtml(a.name), money.format(a.amount)]))}
+      `;
+    }
+
+    function printReport(html) {
+      const win = window.open("", "_blank");
+      const styles = [...document.querySelectorAll("style")].map(s => s.textContent).join("\n");
+      win.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Reporte Tonelax</title><style>${styles} body{background:#fff;color:#111;padding:24px}.panel,.table-wrap{background:#fff;color:#111;border-color:#999;box-shadow:none}.metric strong{color:#111}th{background:#eee;color:#111}td,th{border-color:#ccc}</style></head><body>${html}</body></html>`);
+      win.document.close();
+      win.focus();
+      win.print();
+    }
+
+    function downloadCsv(filename, rows) {
+      const csv = rows.map(row => row.map(value => `"${String(value ?? "").replaceAll('"', '""')}"`).join(",")).join("\n");
+      const blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    function bindCampaignButtons() {
+      document.querySelectorAll("[data-select-campaign]").forEach(btn => {
+        btn.onclick = () => {
+          state.selectedCampaignId = btn.dataset.selectCampaign;
+          state.attendance.clear();
+          switchView("Day");
+          render();
+        };
+      });
+      document.querySelectorAll("[data-toggle-status]").forEach(btn => {
+        btn.onclick = async () => {
+          const c = state.campaigns.find(x => x.id === btn.dataset.toggleStatus);
+          c.status = c.status === "closed" ? "active" : "closed";
+          await put("campaigns", c);
+          await loadData();
+          render();
+          toast(c.status === "closed" ? "Campaña cerrada." : "Campaña reabierta.");
+        };
+      });
+      document.querySelectorAll("[data-delete-campaign]").forEach(btn => {
+        btn.onclick = async () => {
+          if (!confirm("Esta acción elimina la campaña y sus jornadas. ¿Continuar?")) return;
+          const campaignId = btn.dataset.deleteCampaign;
+          await del("campaigns", campaignId);
+          await Promise.all(state.days.filter(d => d.campaignId === campaignId).map(d => del("days", d.id)));
+          state.selectedCampaignId = null;
+          await loadData();
+          render();
+          toast("Campaña eliminada.");
+        };
+      });
+    }
+
+    function switchView(name) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      $(`view${name}`).classList.add("active");
+      document.querySelectorAll(".nav button").forEach(b => b.classList.toggle("active", b.dataset.view === name));
+      render();
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text ?? "";
+      return div.innerHTML;
+    }
+
+    $("loginForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const auth = await getOne("settings", "auth");
+      const ok = $("loginUser").value.trim() === auth.user && await sha256($("loginPass").value) === auth.passHash;
+      if (!ok) return toast("Usuario o clave incorrecta.");
+      sessionStorage.setItem("tonelax-session", "1");
+      $("loginShell").classList.add("hidden");
+      $("appShell").classList.remove("hidden");
+      await loadData();
+      render();
+    });
+
+    $("logoutBtn").onclick = () => {
+      sessionStorage.removeItem("tonelax-session");
+      $("appShell").classList.add("hidden");
+      $("loginShell").classList.remove("hidden");
+      $("loginPass").value = "";
+    };
+
+    document.querySelectorAll(".nav button").forEach(btn => btn.addEventListener("click", () => switchView(btn.dataset.view)));
+    document.querySelectorAll("[data-open-campaign]").forEach(btn => btn.addEventListener("click", () => {
+      $("campaignStart").value = todayIso();
+      $("campaignModal").classList.remove("hidden");
+    }));
+    $("closeCampaignModal").onclick = () => $("campaignModal").classList.add("hidden");
+
+    $("campaignForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const names = $("campaignWorkers").value.split(/\n|,/).map(x => x.trim()).filter(Boolean);
+      const unique = [...new Set(names)];
+      if (!unique.length) return toast("Agrega al menos un trabajador.");
+      const campaign = {
+        id: id("camp"),
+        name: $("campaignName").value.trim(),
+        startDate: $("campaignStart").value,
+        product: $("campaignProduct").value.trim(),
+        price: Number($("campaignPrice").value),
+        workers: unique.map(name => ({ id: id("worker"), name })),
+        status: "active",
+        createdAt: new Date().toISOString()
+      };
+      await put("campaigns", campaign);
+      state.selectedCampaignId = campaign.id;
+      state.attendance.clear();
+      $("campaignForm").reset();
+      $("campaignModal").classList.add("hidden");
+      await loadData();
+      switchView("Day");
+      toast("Campaña creada.");
+    });
+
+    $("dayCampaign").addEventListener("change", () => {
+      state.selectedCampaignId = $("dayCampaign").value;
+      state.attendance.clear();
+      $("dayTons").value = "";
+      renderDayForm();
+    });
+
+    $("dayDate").addEventListener("change", () => {
+      state.attendance.clear();
+      $("dayTons").value = "";
+      renderDayForm();
+    });
+
+    $("dayTons").addEventListener("input", renderDayPreview);
+
+    $("selectAllWorkers").onclick = () => {
+      const campaign = getSelectedCampaign();
+      if (!campaign) return;
+      campaign.workers.forEach(w => state.attendance.add(w.id));
+      renderAttendance();
+      renderDayPreview();
+    };
+
+    $("clearWorkers").onclick = () => {
+      state.attendance.clear();
+      renderAttendance();
+      renderDayPreview();
+    };
+
+    $("dayForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const campaign = getSelectedCampaign();
+      if (!campaign) return toast("Selecciona una campaña.");
+      const presentIds = [...state.attendance];
+      if (!presentIds.length) return toast("Selecciona los trabajadores asistentes.");
+      const existing = state.days.find(d => d.campaignId === campaign.id && d.date === $("dayDate").value);
+      const calc = calcDay(campaign, Number($("dayTons").value), presentIds);
+      const day = {
+        id: existing ? existing.id : id("day"),
+        campaignId: campaign.id,
+        date: $("dayDate").value,
+        tons: Number($("dayTons").value),
+        price: campaign.price,
+        total: calc.total,
+        assignments: calc.assignments,
+        updatedAt: new Date().toISOString()
+      };
+      await put("days", day);
+      await loadData();
+      render();
+      toast(existing ? "Jornada actualizada." : "Jornada guardada.");
+    });
+
+    $("reportCampaign").addEventListener("change", () => {
+      state.selectedCampaignId = $("reportCampaign").value;
+      renderReports();
+    });
+
+    $("reportDay").addEventListener("change", () => {
+      const campaign = getSelectedCampaign();
+      const day = state.days.find(d => d.id === $("reportDay").value);
+      if (campaign && day) $("reportPreview").innerHTML = buildDailyReport(campaign, day);
+    });
+
+    $("printDaily").onclick = () => {
+      const campaign = getSelectedCampaign();
+      const day = state.days.find(d => d.id === $("reportDay").value);
+      if (!campaign || !day) return toast("No hay jornada diaria para imprimir.");
+      printReport(buildDailyReport(campaign, day));
+    };
+
+    $("printGlobal").onclick = () => {
+      const campaign = getSelectedCampaign();
+      if (!campaign) return toast("Selecciona una campaña.");
+      printReport(buildGlobalReport(campaign, true));
+    };
+
+    $("csvDaily").onclick = () => {
+      const campaign = getSelectedCampaign();
+      const day = state.days.find(d => d.id === $("reportDay").value);
+      if (!campaign || !day) return toast("No hay jornada diaria para exportar.");
+      downloadCsv(`tonelax-diario-${day.date}.csv`, [
+        ["Campaña", campaign.name],
+        ["Producto", campaign.product],
+        ["Fecha", day.date],
+        ["Toneladas", day.tons],
+        ["Precio tonelada", campaign.price],
+        ["Total", day.total],
+        [],
+        ["Trabajador", "Asignación"],
+        ...day.assignments.map(a => [a.name, a.amount])
+      ]);
+    };
+
+    $("csvGlobal").onclick = () => {
+      const campaign = getSelectedCampaign();
+      if (!campaign) return toast("Selecciona una campaña.");
+      const totals = campaignTotals(campaign.id);
+      const days = campaignDays(campaign.id);
+      downloadCsv(`tonelax-global-${campaign.name.replaceAll(" ", "-")}.csv`, [
+        ["Campaña", campaign.name],
+        ["Producto", campaign.product],
+        ["Inicio", campaign.startDate],
+        ["Precio tonelada", campaign.price],
+        ["Toneladas total", totals.tons],
+        ["Asignación global", totals.gross],
+        [],
+        ["Trabajador", "Días asistidos", "Acumulado"],
+        ...totals.workers.map(w => [w.name, w.days, w.total]),
+        [],
+        ["Fecha", "Toneladas", "Total", "Asistentes"],
+        ...days.map(d => [d.date, d.tons, d.total, d.assignments.length])
+      ]);
+    };
+
+    $("passwordForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const auth = await getOne("settings", "auth");
+      auth.passHash = await sha256($("newPass").value);
+      await put("settings", auth);
+      $("newPass").value = "";
+      toast("Clave actualizada.");
+    });
+
+    $("resetDemo").onclick = async () => {
+      if (!confirm("¿Borrar todas las campañas, jornadas y volver a la clave inicial?")) return;
+      indexedDB.deleteDatabase(DB_NAME);
+      location.reload();
+    };
+
+    (async function init() {
+      state.db = await openDb();
+      await ensureDefaults();
+      $("dayDate").value = todayIso();
+      $("campaignStart").value = todayIso();
+      if (sessionStorage.getItem("tonelax-session") === "1") {
+        $("loginShell").classList.add("hidden");
+        $("appShell").classList.remove("hidden");
+        await loadData();
+        render();
+      }
+    })();
+  </script>
+</body>
+</html>
